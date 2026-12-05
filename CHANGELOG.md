@@ -10,6 +10,48 @@ or a deployment default; those callouts are summarised in the README under
 [Notable and breaking changes](README.md#notable-and-breaking-changes). The dated `4.1.0` and
 `4.0.0` sections at the end are upstream's changelog for the baseline this fork builds on.
 
+## Fork revision `ap.27` — December 2026
+
+_A security release: the lockfile picks up Laravel's and Guzzle's security updates, and the
+Docker image is rebuilt on a fresh build of the same PHP 8.6.0 base image. The application's own
+behaviour and schema do not change._
+
+**Security**
+
+* **Laravel 13.45** (#172), up from 13.43, which fixes four advisories:
+  * GHSA-c25c-x5r7-2v5m (CVE-2026-142610, high): numeric validation could exhaust resources on
+    input with an extreme exponent (fixed in 13.44.1). The app uses numeric validation on its
+    forms and API endpoints
+  * GHSA-hr84-34m6-4g4j (medium): client IP spoofing through the left-most `X-Forwarded-For`
+    entry when trusted proxies are set to `*`. The app uses the client IP to rate-limit logins,
+    new sessions and the API, so this matters if you set `TRUSTED_PROXIES=*`; installs that list
+    their proxy's addresses, or set none, were not exposed
+  * GHSA-jrc9-gpx2-4p3r (denial of service) and GHSA-c7rh-m4h3-jw44 (bypass with invalid UTF-8
+    array keys), both medium, in the `distinct` validation rule, which the server-management API
+    uses for its label and IP lists
+* **Guzzle 8.6.2** (#172), up from 8.5.4, with `guzzlehttp/psr7` 3.6.0. Fixes GHSA-2g6w-c7gx-fxj8
+  (a re-parsed URI string could bypass host-based checks, medium) and GHSA-fhrc-5gm6-wm85 (proxy
+  credentials disclosed to tunnelled origins by the stream handler, low; this app configures no
+  proxy)
+* Dependabot's own composer update stopped at Laravel 13.44.1 and Guzzle 8.6.0, which the three
+  medium Laravel advisories and the Guzzle proxy-credential advisory still affect. `composer
+  audit` did not report them yet, so the lockfile was refreshed by hand before merging
+
+**Dependencies**
+
+* Docker base image: a new build of `php:8.6.0-fpm-alpine` (#170), same PHP version. The image
+  was built and checked locally, and the release workflow's dry run built it as well
+* Symfony components 8.2.0 and PHPUnit 13.5.1 (development only), also in #172
+* DataTables 3.1.6 and Vite 8.4.1 (#175), with the committed bundle rebuilt by hand. DataTables
+  3.1.6 includes an upstream fix for a potential XSS when unsanitised input is used for
+  attributes. Checked in headless Chromium against the previous bundle: DataTables ordering,
+  Bootstrap plugins, axios, ApexCharts and the delete dialog all behave the same
+
+**Continuous integration**
+
+* actions/setup-node 7.2.0, SonarSource/sonarqube-scan-action 8.5.1 and
+  softprops/action-gh-release 3.0.5 (#174)
+
 ## Fork revision `ap.26` — November 2026
 
 _A housekeeping release: the minimum PHP version rises from 8.4 to 8.5, so what the project
