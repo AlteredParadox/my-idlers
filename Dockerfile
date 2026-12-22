@@ -1,7 +1,7 @@
 # Version tag AND digest: the tag is what Dependabot's docker ecosystem bumps
 # (digest alongside), the digest is what makes two builds of one commit the
 # same image. The only unpinned links in an otherwise SHA-pinned supply chain.
-FROM php:8.6.0-fpm-alpine@sha256:31d659619113bbf45ca69dfb04c7220f095c2b814d58ea373204aaa237eeb2a1
+FROM php:8.6.1-fpm-alpine@sha256:c4b07d9447585a52c9a8436ef86b416be68c9ba69cc6cfc174ad5a274be76499
 
 # Build deps for PHP extensions + the production web stack:
 # nginx fronts php-fpm (the base image's actual runtime), supervisor runs both
