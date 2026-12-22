@@ -10,6 +10,62 @@ or a deployment default; those callouts are summarised in the README under
 [Notable and breaking changes](README.md#notable-and-breaking-changes). The dated `4.1.0` and
 `4.0.0` sections at the end are upstream's changelog for the baseline this fork builds on.
 
+## Fork revision `ap.28` — December 2026
+
+_A security release: the Docker image moves to PHP 8.6.1, and the lockfile picks up security
+updates for Laravel, Guzzle, Symfony and league/commonmark. The application's own behaviour and
+schema do not change._
+
+**Security**
+
+* **PHP 8.6.1** base image (#181), up from 8.6.0. PHP 8.6.1 fixes four advisories; one applies
+  to this image:
+  * GHSA-846w-7xwm-8x7c (CVE-2026-150690, medium): OPcache shared cache type confusion can crash
+    PHP workers. OPcache is enabled for php-fpm in the image
+  * Not reachable here, but fixed all the same: GHSA-72xx-jh52-448m (critical, JIT; the image
+    leaves the JIT disabled), GHSA-q3c8-9r63-7m6r (critical, Apache module; the image runs
+    php-fpm) and GHSA-2j6r-mvv5-p6pf (medium, SOAP; the extension is not installed)
+  * Dependabot did not propose this tag, so the base image was bumped by hand. The image was
+    built and boot-tested locally against a fresh MariaDB, and the release workflow's dry run
+    built it as well
+* **Laravel 13.49** (#180), up from 13.45, which fixes five medium advisories (all fixed in
+  13.46):
+  * GHSA-95r9-r7qm-3h5q: memory exhaustion in validation message formatting through
+    placeholders in wildcard array keys. The app validates wildcard arrays on the server form
+    (disks) and the server-management API (labels)
+  * GHSA-ghf7-h74p-xxrm, GHSA-584h-q53v-xhgf and GHSA-mgcq-m6gm-6rf9: HTML and URL injection
+    through a trusted `X-Forwarded-Prefix` header. The app's proxy middleware does not trust
+    that header, so these were not reachable
+  * GHSA-4829-mfp9-g3rr: operator injection in the two-argument form of `whereRelation()`,
+    `wherePivot()` and `whereNot()`, none of which the app calls
+* **Guzzle 8.8.1** (#180), up from 8.6.2, with `guzzlehttp/psr7` 3.7.0. Fixes
+  GHSA-jxpx-53gf-mvvw (high: a `Proxy` request header used as the HTTP proxy on CLI application
+  servers; the image serves requests through php-fpm, not a CLI server) and GHSA-q8xj-qg45-4pvq
+  (low: response header lines misread as separate headers)
+* **Symfony 8.2.2** components (#180), up from 8.2.0, with that project's December security
+  fixes for `symfony/http-foundation`, `symfony/routing` and `symfony/mime`. Most concern
+  features this app does not use (HttpCache, PdoSessionHandler, DKIM signing, access_control
+  rules). The two high-severity `symfony/mime` fixes, GHSA-6g86-9gc6-82p4 and
+  GHSA-ccrv-mvvc-r998, are in email header encoding, which the password-reset mail goes through
+* **league/commonmark 2.11.1** (#180), up from 2.10.11, for GHSA-3jp3-hwvj-8g9p (medium: a small
+  Markdown table could exhaust memory). The advisory was published after Dependabot resolved
+  its lockfile, so the lock was refreshed by hand before merging. The app does not render
+  user-supplied Markdown
+
+**Dependencies**
+
+* PHPUnit 13.5.5 (development only), Monolog 3.14.0 and Carbon 3.16.1, also in #180
+* DataTables 3.1.7, axios 1.22.0, sass 1.109.0 and Vite 8.4.2 (#178), with the committed bundle
+  rebuilt by hand. DataTables 3.1.7 includes an upstream fix for a possible XSS when filtering
+  data protected with the text renderer. Checked in headless Chromium against the previous
+  bundle: DataTables ordering, Bootstrap plugins, axios, ApexCharts and the delete dialog all
+  behave the same
+* IBM Plex Sans 5.3.1 and IBM Plex Mono 5.3.2 font packages (#178)
+
+**Continuous integration**
+
+* SonarSource/sonarqube-scan-action 9.0.0 and softprops/action-gh-release 3.0.6 (#179)
+
 ## Fork revision `ap.27` — December 2026
 
 _A security release: the lockfile picks up Laravel's and Guzzle's security updates, and the
