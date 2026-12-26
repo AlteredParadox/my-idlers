@@ -10,7 +10,7 @@
         "bootstrap": "^5.3.9",
         "jquery": "^4.1.0",
         "laravel-vite-plugin": "^3.2.1",
-        "sass": "^1.109.0",
+        "sass": "^2.3.0",
         "vite": "^8.4.2"
     },
     "dependencies": {
